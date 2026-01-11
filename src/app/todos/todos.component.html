@@ -1,0 +1,535 @@
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+  <!-- Success/Error Alert -->
+  @if (alertMessage) {
+  <div
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 animate-[slideDown_0.3s_ease-out]"
+  >
+    <div [ngClass]="alertClass" class="shadow-lg rounded-lg p-4">
+      <div class="flex items-center gap-3">
+        <svg
+          class="w-5 h-5 flex-shrink-0"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          @if (alertType === 'success') {
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+            clip-rule="evenodd"
+          />
+          } @else {
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+          }
+        </svg>
+        <span class="text-sm font-medium flex-1">{{ alertMessage }}</span>
+        <button
+          type="button"
+          (click)="closeAlert()"
+          class="text-gray-400 hover:text-gray-600 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Main Container with Fixed Width -->
+  <div class="max-w-4xl mx-auto">
+    <!-- Header Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-4">
+          <div
+            class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg"
+          >
+            <svg
+              class="w-7 h-7 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">My Tasks</h1>
+            <p class="text-sm text-gray-500 mt-0.5">
+              <span class="font-medium text-blue-600">{{ activeCount }}</span>
+              active •
+              <span class="font-medium text-green-600">{{
+                completedCount
+              }}</span>
+              completed •
+              <span class="font-medium text-gray-600">{{ totalCount }}</span>
+              total
+            </p>
+          </div>
+        </div>
+        <button
+          (click)="logout()"
+          class="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Add Task Button -->
+    <button
+      (click)="openModal()"
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2 mb-6 cursor-pointer active:scale-[0.98]"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 4v16m8-8H4"
+        />
+      </svg>
+      Add New Task
+    </button>
+
+    <!-- Filter Tabs -->
+    <div
+      class="bg-white rounded-xl shadow-sm border border-gray-200 p-1.5 flex gap-1 mb-6"
+    >
+      @for (filter of filters; track filter.value) {
+      <button
+        (click)="setFilter(filter.value)"
+        [class.bg-blue-600]="currentFilter() === filter.value"
+        [class.text-white]="currentFilter() === filter.value"
+        [class.shadow-sm]="currentFilter() === filter.value"
+        [class.text-gray-600]="currentFilter() !== filter.value"
+        [class.hover:bg-gray-50]="currentFilter() !== filter.value"
+        class="flex-1 py-2.5 px-3 rounded-lg transition-all duration-200 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+      >
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            [attr.d]="filter.icon"
+          />
+        </svg>
+        {{ filter.label }}
+      </button>
+      }
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading() && filteredTodos().length === 0) {
+    <div
+      class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center"
+    >
+      <svg
+        class="animate-spin h-10 w-10 text-blue-600 mx-auto mb-4"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          class="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          stroke-width="4"
+        />
+        <path
+          class="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+        />
+      </svg>
+      <p class="text-gray-600 font-medium">Loading your tasks...</p>
+    </div>
+    }
+
+    <!-- Todos List -->
+    <div class="space-y-3">
+      @for (todo of filteredTodos(); track trackByTodo($index, todo)) {
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200 p-5 group"
+      >
+        <div class="flex items-start gap-4">
+          <!-- Checkbox -->
+          <button
+            (click)="toggleTodo(todo)"
+            [class.bg-green-500]="todo.completed"
+            [class.border-green-500]="todo.completed"
+            [class.border-gray-300]="!todo.completed"
+            [class.hover:border-blue-500]="!todo.completed"
+            class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200"
+          >
+            @if (todo.completed) {
+            <svg
+              class="w-3.5 h-3.5 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            }
+          </button>
+
+          <!-- Content -->
+          <div class="flex-1 min-w-0">
+            <h3
+              [class.line-through]="todo.completed"
+              [class.text-gray-400]="todo.completed"
+              [class.text-gray-900]="!todo.completed"
+              class="text-base font-semibold mb-1 break-words"
+            >
+              {{ todo.title }}
+            </h3>
+
+            @if (todo.description) {
+            <p
+              [class.text-gray-400]="todo.completed"
+              [class.text-gray-600]="!todo.completed"
+              class="text-sm mb-3 break-words leading-relaxed"
+            >
+              {{ todo.description }}
+            </p>
+            }
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Tags -->
+              @if (todo.tags && todo.tags.length > 0) {
+              <div class="flex flex-wrap gap-1.5">
+                @for (tag of todo.tags; track tag) {
+                <span
+                  class="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-md font-medium border border-blue-100"
+                >
+                  {{ tag }}
+                </span>
+                }
+              </div>
+              }
+
+              <!-- Date -->
+              <span
+                class="text-xs text-gray-400 flex items-center gap-1 ml-auto"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                {{ formatDate(todo.createdAt) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div
+            class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+          >
+            <button
+              (click)="editTodo(todo)"
+              class="p-2 hover:bg-blue-50 rounded-lg transition-colors"
+              title="Edit task"
+            >
+              <svg
+                class="w-4 h-4 text-blue-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
+            </button>
+            <button
+              (click)="deleteTodo(todo.id)"
+              class="p-2 hover:bg-red-50 rounded-lg transition-colors"
+              title="Delete task"
+            >
+              <svg
+                class="w-4 h-4 text-red-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Empty State -->
+      @if (filteredTodos().length === 0 && !isLoading()) {
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center"
+      >
+        <div
+          class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <svg
+            class="w-8 h-8 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-1">
+          @if (currentFilter() === 'all') { No tasks yet } @else if
+          (currentFilter() === 'active') { No active tasks } @else { No
+          completed tasks }
+        </h3>
+        <p class="text-gray-500 text-sm mb-6">
+          @if (currentFilter() === 'all') { Create your first task to get
+          started! } @else { Try switching to a different filter }
+        </p>
+        @if (currentFilter() === 'all') {
+        <button
+          (click)="openModal()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98]"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          Create Your First Task
+        </button>
+        }
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  @if (showModal()) {
+  <div
+    class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-[fadeIn_0.2s_ease-out]"
+  >
+    <div class="absolute inset-0" (click)="closeModal()"></div>
+
+    <div
+      class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 relative z-10 animate-[scaleIn_0.2s_ease-out]"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900">
+          {{ editingTodo() ? "Edit Task" : "Create New Task" }}
+        </h2>
+        <button
+          (click)="closeModal()"
+          class="p-1 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer active:scale-[0.98]"
+        >
+          <svg
+            class="w-6 h-6 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="todoForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <!-- Title Field -->
+        <div>
+          <label
+            for="title"
+            class="block text-sm font-semibold text-gray-700 mb-2"
+          >
+            Task Title <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            placeholder="Enter task title..."
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+            [class.border-red-500]="
+              todoForm.get('title')?.invalid && todoForm.get('title')?.touched
+            "
+            autofocus
+          />
+          @if (todoForm.get('title')?.invalid && todoForm.get('title')?.touched)
+          {
+          <p class="text-sm text-red-600 mt-1.5 flex items-center gap-1">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Title is required (3-100 characters)
+          </p>
+          }
+        </div>
+
+        <!-- Description Field -->
+        <div>
+          <label
+            for="description"
+            class="block text-sm font-semibold text-gray-700 mb-2"
+          >
+            Description
+          </label>
+          <textarea
+            id="description"
+            formControlName="description"
+            placeholder="Add a description (optional)..."
+            rows="4"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
+            [class.border-red-500]="
+              todoForm.get('description')?.invalid &&
+              todoForm.get('description')?.touched
+            "
+          ></textarea>
+          @if (todoForm.get('description')?.invalid &&
+          todoForm.get('description')?.touched) {
+          <p class="text-sm text-red-600 mt-1.5">
+            Description is too long (max 500 characters)
+          </p>
+          }
+        </div>
+
+        <!-- Tags Field -->
+        <div>
+          <label
+            for="tags"
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            >Tags</label
+          >
+          <input
+            id="tags"
+            type="text"
+            formControlName="tags"
+            placeholder="e.g., work, urgent, home (comma separated)"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+          />
+          <p class="text-xs text-gray-500 mt-1.5">Separate tags with commas</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 pt-2">
+          <button
+            type="button"
+            (click)="closeModal()"
+            class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors cursor-pointer active:scale-[0.98]"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="todoForm.invalid || isLoading()"
+            class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+          >
+            @if (isLoading()) {
+            <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              />
+            </svg>
+            {{ editingTodo() ? "Updating..." : "Creating..." }}
+            } @else {
+            {{ editingTodo() ? "Update Task" : "Create Task" }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>
